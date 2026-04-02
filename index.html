@@ -5,28 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0a0f1e">
+<meta name="theme-color" content="#002868">
 <title>Dysmorphology Metrics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
+/* NYC FLAG PALETTE
+   Deep blue  : #002868  (flag blue)
+   Bright blue: #1a4faa  (lighter blue for surfaces)
+   Orange     : #FF6600  (flag orange)
+   Gold-orange: #ff8c33  (lighter orange)
+   White      : #f0f4ff
+*/
 :root {
-  --bg: #07090f;
-  --surface: #0e1220;
-  --surface2: #151b2e;
-  --border: rgba(120,160,255,0.12);
-  --border2: rgba(120,160,255,0.22);
-  --text: #e8edf8;
-  --muted: #7a8aaa;
-  --accent: #4a7cff;
-  --accent2: #64d6c8;
-  --danger: #ff6b6b;
-  --warn: #ffb347;
-  --good: #5ddb9a;
+  --bg:      #001640;
+  --surface: #002868;
+  --surface2:#003380;
+  --border:  rgba(255,102,0,0.25);
+  --border2: rgba(255,102,0,0.55);
+  --text:    #f0f4ff;
+  --muted:   #8eaad4;
+  --accent:  #FF6600;
+  --accent2: #ff8c33;
+  --blue-lt: #4a80e8;
+  --danger:  #ff4040;
+  --warn:    #ffb347;
+  --good:    #5ddb9a;
   --serif: 'DM Serif Display', Georgia, serif;
-  --sans: 'DM Sans', sans-serif;
-  --mono: 'DM Mono', monospace;
+  --sans:  'DM Sans', sans-serif;
+  --mono:  'DM Mono', monospace;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -40,15 +48,24 @@ body {
   overflow-x: hidden;
 }
 
-/* Background grid */
+/* Subtle stripes echoing NYC flag vertical bands */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   background-image:
-    linear-gradient(rgba(74,124,255,0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(74,124,255,0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 33.33%,
+      rgba(255,102,0,0.025) 33.33%,
+      rgba(255,102,0,0.025) 66.66%,
+      transparent 66.66%,
+      transparent 100%
+    ),
+    linear-gradient(rgba(255,102,0,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,102,0,0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
   pointer-events: none;
   z-index: 0;
 }
@@ -57,8 +74,8 @@ body::before {
 
 /* ── Header ── */
 .header {
-  padding: 40px 0 32px;
-  border-bottom: 1px solid var(--border);
+  padding: 40px 0 28px;
+  border-bottom: 2px solid var(--accent);
   margin-bottom: 32px;
 }
 .header-eyebrow {
@@ -78,7 +95,7 @@ body::before {
 }
 .header h1 em {
   font-style: italic;
-  color: var(--accent2);
+  color: var(--accent);
 }
 .header-sub {
   margin-top: 10px;
@@ -116,12 +133,13 @@ body::before {
   font-family: var(--sans);
 }
 .measure-btn:hover {
-  border-color: var(--border2);
+  border-color: rgba(255,102,0,0.5);
   background: var(--surface2);
 }
 .measure-btn.active {
   border-color: var(--accent);
-  background: rgba(74,124,255,0.1);
+  border-width: 2px;
+  background: rgba(255,102,0,0.12);
 }
 .measure-btn .btn-icon {
   font-size: 20px;
@@ -147,28 +165,60 @@ body::before {
 /* ── Input panel ── */
 .input-panel {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 2px solid var(--accent);
   border-radius: 16px;
   padding: 20px;
   margin-bottom: 20px;
   display: none;
+  box-shadow: 0 0 0 4px rgba(255,102,0,0.10), 0 4px 24px rgba(0,0,0,0.35);
 }
 .input-panel.visible { display: block; }
+
+/* "Enter values here" header stripe */
+.input-panel-header {
+  background: var(--accent);
+  border-radius: 8px;
+  padding: 7px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.input-panel-header span {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: #fff;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.input-panel-header .arrow {
+  font-size: 16px;
+  color: #fff;
+  animation: pulse-arrow 1.4s ease-in-out infinite;
+}
+@keyframes pulse-arrow {
+  0%,100% { opacity: 1; transform: translateX(0); }
+  50%      { opacity: 0.6; transform: translateX(4px); }
+}
 
 .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
 .input-row.triple { grid-template-columns: 1fr 1fr 1fr; }
 
-.field { display: flex; flex-direction: column; gap: 6px; }
+.field { display: flex; flex-direction: column; gap: 5px; }
 .field label {
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--accent2);
+  font-weight: 500;
 }
+
+/* Age / select fields — moderately highlighted */
 .field input, .field select {
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: #001230;
+  border: 2px solid rgba(255,102,0,0.4);
   border-radius: 8px;
   padding: 10px 12px;
   color: var(--text);
@@ -176,16 +226,62 @@ body::before {
   font-size: 14px;
   width: 100%;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
   -webkit-appearance: none;
 }
-.field input:focus, .field select:focus { border-color: var(--accent); }
+.field input:focus, .field select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255,102,0,0.18);
+}
 .field select option { background: var(--surface); }
-.field .unit-hint {
-  font-family: var(--mono);
+
+/* MEASUREMENT input — strongly highlighted */
+.field.meas-field label {
   font-size: 11px;
+  color: #fff;
+  background: var(--accent);
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 4px;
+  letter-spacing: 0.08em;
+}
+.field.meas-field input {
+  background: #001a40;
+  border: 3px solid var(--accent);
+  border-radius: 10px;
+  font-size: 18px;
+  padding: 12px 14px;
+  color: #fff;
+  font-weight: 500;
+  box-shadow: 0 0 0 4px rgba(255,102,0,0.18), inset 0 1px 3px rgba(0,0,0,0.4);
+  letter-spacing: 0.04em;
+}
+.field.meas-field input:focus {
+  border-color: #ff8c33;
+  box-shadow: 0 0 0 6px rgba(255,102,0,0.22), inset 0 1px 3px rgba(0,0,0,0.4);
+}
+.field.meas-field input::placeholder { color: rgba(255,140,51,0.45); }
+
+/* Unit badge next to measurement field */
+.unit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,102,0,0.18);
+  border: 1px solid var(--accent);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
   color: var(--accent2);
-  margin-top: -2px;
+  margin-top: 4px;
+  width: fit-content;
+}
+.unit-badge::before {
+  content: '↳';
+  font-size: 13px;
+  color: var(--accent);
 }
 
 /* ── Result panel ── */
@@ -291,8 +387,9 @@ body::before {
   font-weight: 500;
   color: var(--text);
 }
+.ref-cell.rc-mean { background: rgba(255,102,0,0.12); border: 1px solid rgba(255,102,0,0.3); }
 .ref-cell.rc-mean .rc-label { color: var(--accent2); }
-.ref-cell.rc-mean .rc-val   { color: var(--accent2); }
+.ref-cell.rc-mean .rc-val   { color: var(--accent); }
 
 /* ── Chart ── */
 .chart-panel {
@@ -365,7 +462,7 @@ body::before {
   flex: 1;
   padding: 7px 10px;
   border-radius: 8px;
-  border: 1px solid var(--border);
+  border: 1px solid rgba(255,102,0,0.3);
   background: var(--bg);
   color: var(--muted);
   font-family: var(--mono);
@@ -376,8 +473,9 @@ body::before {
 }
 .age-tab.active {
   border-color: var(--accent);
+  border-width: 2px;
   color: var(--accent);
-  background: rgba(74,124,255,0.08);
+  background: rgba(255,102,0,0.1);
 }
 </style>
 </head>
@@ -394,6 +492,10 @@ body::before {
   <div class="measure-grid" id="measureGrid"></div>
 
   <div class="input-panel" id="inputPanel">
+    <div class="input-panel-header">
+      <span class="arrow">&#9654;</span>
+      <span>Enter values here</span>
+    </div>
     <div id="ageTabsWrap" style="display:none">
       <p class="section-label" style="margin-bottom:8px">Age range</p>
       <div class="age-tabs" id="ageTabs"></div>
@@ -401,7 +503,7 @@ body::before {
     <div class="input-row" id="inputRow">
       <!-- dynamically filled -->
     </div>
-    <p class="unit-hint" id="unitHint" style="font-family:var(--mono);font-size:11px;color:var(--accent2);margin-top:4px;"></p>
+    <div class="unit-badge" id="unitHint"></div>
   </div>
 
   <div class="result-panel" id="resultPanel">
@@ -833,13 +935,14 @@ function renderInputPanel() {
   }
 
   row.innerHTML = ageInputHTML + `
-    <div class="field" style="grid-column: 1 / -1;">
-      <label>Measurement (${m.unitLabel})</label>
-      <input type="number" id="measVal" step="0.1" placeholder="Enter value">
+    <div class="field meas-field" style="grid-column: 1 / -1;">
+      <label>Measurement &nbsp;${m.unitLabel}</label>
+      <input type="number" id="measVal" step="0.1" placeholder="Enter value in ${m.unitLabel}">
     </div>
   `;
 
-  document.getElementById('unitHint').textContent = m.unit === 'mm' ? 'Enter in millimetres' : 'Enter in centimetres';
+  const unitHint = document.getElementById('unitHint');
+  unitHint.textContent = m.unit === 'mm' ? 'Measurement must be entered in millimetres (mm)' : 'Measurement must be entered in centimetres (cm)';
 
   // Live listeners
   row.querySelectorAll('input, select').forEach(el => el.addEventListener('input', compute));
@@ -982,19 +1085,19 @@ function renderChart() {
 
   const datasets = [];
   if (hasFullBands) {
-    datasets.push({ label:'+2 SD', data: data.map(r=>({x:r[0],y:r[3]})), borderColor:'#ff6b6b', borderWidth:1.5, borderDash:[5,3], pointRadius:0, fill:false, tension:0.4 });
-    datasets.push({ label:'+1 SD', data: data.map(r=>({x:r[0],y:r[2]})), borderColor:'#ffb347', borderWidth:1.5, borderDash:[4,2], pointRadius:0, fill:false, tension:0.4 });
-    datasets.push({ label:'Mean',  data: data.map(r=>({x:r[0],y:r[1]})), borderColor:'#64d6c8', borderWidth:2.5, pointRadius:0, fill:false, tension:0.4 });
-    datasets.push({ label:'−1 SD', data: data.map(r=>({x:r[0],y:r[4]})), borderColor:'#ffb347', borderWidth:1.5, borderDash:[4,2], pointRadius:0, fill:false, tension:0.4 });
-    datasets.push({ label:'−2 SD', data: data.map(r=>({x:r[0],y:r[5]})), borderColor:'#ff6b6b', borderWidth:1.5, borderDash:[5,3], pointRadius:0, fill:false, tension:0.4 });
+    datasets.push({ label:'+2 SD', data: data.map(r=>({x:r[0],y:r[3]})), borderColor:'#ff4444', borderWidth:1.5, borderDash:[5,3], pointRadius:0, fill:false, tension:0.4 });
+    datasets.push({ label:'+1 SD', data: data.map(r=>({x:r[0],y:r[2]})), borderColor:'#ff8c33', borderWidth:1.5, borderDash:[4,2], pointRadius:0, fill:false, tension:0.4 });
+    datasets.push({ label:'Mean',  data: data.map(r=>({x:r[0],y:r[1]})), borderColor:'#FF6600', borderWidth:3, pointRadius:0, fill:false, tension:0.4 });
+    datasets.push({ label:'−1 SD', data: data.map(r=>({x:r[0],y:r[4]})), borderColor:'#4a80e8', borderWidth:1.5, borderDash:[4,2], pointRadius:0, fill:false, tension:0.4 });
+    datasets.push({ label:'−2 SD', data: data.map(r=>({x:r[0],y:r[5]})), borderColor:'#7aadff', borderWidth:1.5, borderDash:[5,3], pointRadius:0, fill:false, tension:0.4 });
   } else {
     // 2SD only
-    datasets.push({ label:'+2 SD', data: data.map(r=>({x:r[0],y:r[2]})), borderColor:'#ff6b6b', borderWidth:1.5, borderDash:[5,3], pointRadius:0, fill:false, tension:0.4 });
-    datasets.push({ label:'Mean',  data: data.map(r=>({x:r[0],y:r[1]})), borderColor:'#64d6c8', borderWidth:2.5, pointRadius:0, fill:false, tension:0.4 });
-    datasets.push({ label:'−2 SD', data: data.map(r=>({x:r[0],y:r[3]})), borderColor:'#7F77DD', borderWidth:1.5, borderDash:[5,3], pointRadius:0, fill:false, tension:0.4 });
+    datasets.push({ label:'+2 SD', data: data.map(r=>({x:r[0],y:r[2]})), borderColor:'#ff8c33', borderWidth:1.5, borderDash:[5,3], pointRadius:0, fill:false, tension:0.4 });
+    datasets.push({ label:'Mean',  data: data.map(r=>({x:r[0],y:r[1]})), borderColor:'#FF6600', borderWidth:3, pointRadius:0, fill:false, tension:0.4 });
+    datasets.push({ label:'−2 SD', data: data.map(r=>({x:r[0],y:r[3]})), borderColor:'#4a80e8', borderWidth:1.5, borderDash:[5,3], pointRadius:0, fill:false, tension:0.4 });
   }
   // Patient point dataset
-  datasets.push({ label:'Patient', data:[], borderColor:'#fff', backgroundColor:'#fff', pointRadius:6, pointStyle:'crossRot', pointBorderWidth:2.5, showLine:false });
+  datasets.push({ label:'Patient', data:[], borderColor:'#FF6600', backgroundColor:'#FF6600', pointRadius:7, pointStyle:'crossRot', pointBorderWidth:3, showLine:false });
 
   if (chartInstance) chartInstance.destroy();
 
@@ -1024,8 +1127,8 @@ function renderChart() {
   // Legend
   const legEl = document.getElementById('chartLegend');
   const legItems = hasFullBands
-    ? [{c:'#ff6b6b',l:'+2 SD',dash:true},{c:'#ffb347',l:'+1 SD',dash:true},{c:'#64d6c8',l:'Mean'},{c:'#ffb347',l:'−1 SD',dash:true},{c:'#ff6b6b',l:'−2 SD',dash:true},{c:'#fff',l:'Patient',dot:true}]
-    : [{c:'#ff6b6b',l:'+2 SD',dash:true},{c:'#64d6c8',l:'Mean'},{c:'#7F77DD',l:'−2 SD',dash:true},{c:'#fff',l:'Patient',dot:true}];
+    ? [{c:'#ff4444',l:'+2 SD',dash:true},{c:'#ff8c33',l:'+1 SD',dash:true},{c:'#FF6600',l:'Mean'},{c:'#4a80e8',l:'−1 SD',dash:true},{c:'#7aadff',l:'−2 SD',dash:true},{c:'#FF6600',l:'Patient',dot:true}]
+    : [{c:'#ff8c33',l:'+2 SD',dash:true},{c:'#FF6600',l:'Mean'},{c:'#4a80e8',l:'−2 SD',dash:true},{c:'#FF6600',l:'Patient',dot:true}];
   legEl.innerHTML = legItems.map(item => item.dot
     ? `<span class="leg"><span class="leg-dot" style="background:${item.c}"></span>${item.l}</span>`
     : `<span class="leg"><span class="leg-line" style="background:${item.c};${item.dash?'background:repeating-linear-gradient(90deg,'+item.c+' 0,'+item.c+' 5px,transparent 5px,transparent 8px)':''}"></span>${item.l}</span>`
