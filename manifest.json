@@ -1,0 +1,41 @@
+{
+  "name": "Dysmorphology Metrics — NYCRD",
+  "short_name": "Dysmorphology",
+  "description": "Craniofacial normative measurement tool. A New York Center for Rare Diseases (NYCRD) resource.",
+  "start_url": "./dysmorphology.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#001640",
+  "theme_color": "#002868",
+  "categories": ["medical", "health"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%23002868'/><rect x='64' width='64' height='192' fill='%23FF6600' opacity='0.35'/><text x='96' y='118' font-size='88' text-anchor='middle' fill='white' font-family='serif' font-style='italic'>D</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%23002868'/><rect x='171' width='170' height='512' fill='%23FF6600' opacity='0.35'/><text x='256' y='320' font-size='240' text-anchor='middle' fill='white' font-family='serif' font-style='italic'>D</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Palpebral Fissure Length",
+      "short_name": "PFL",
+      "url": "./dysmorphology.html#pfl",
+      "description": "Measure palpebral fissure length"
+    },
+    {
+      "name": "Inner Canthal Distance",
+      "short_name": "ICD",
+      "url": "./dysmorphology.html#icd",
+      "description": "Measure inner canthal distance"
+    }
+  ],
+  "screenshots": []
+}

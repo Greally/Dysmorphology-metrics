@@ -5,8 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dysmorphology">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#002868">
-<title>Dysmorphology Metrics</title>
+<meta name="description" content="Craniofacial normative measurement tool. A New York Center for Rare Diseases (NYCRD) resource.">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%23002868'/><rect x='60' width='60' height='180' fill='%23FF6600' opacity='0.35'/><text x='90' y='112' font-size='82' text-anchor='middle' fill='white' font-family='serif' font-style='italic'>D</text></svg>">
+<title>Dysmorphology Metrics — NYCRD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
@@ -477,6 +482,100 @@ body::before {
   color: var(--accent);
   background: rgba(255,102,0,0.1);
 }
+
+/* ── PWA: Offline banner ── */
+.offline-banner {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 999;
+  background: #cc3300;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 12px;
+  text-align: center;
+  padding: 8px 16px;
+  letter-spacing: 0.06em;
+}
+.offline-banner.visible { display: block; }
+
+/* ── PWA: Install prompt ── */
+.install-bar {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 998;
+  background: var(--surface2);
+  border-top: 2px solid var(--accent);
+  padding: 12px 16px;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.4);
+}
+.install-bar.visible { display: flex; }
+.install-bar-text {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.4;
+}
+.install-bar-text strong { color: var(--accent); font-weight: 500; }
+.install-bar-text small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.install-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.install-btn:hover { background: var(--accent2); }
+.install-dismiss {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.install-dismiss:hover { color: var(--text); }
+
+/* ── PWA: Update available toast ── */
+.update-toast {
+  display: none;
+  position: fixed;
+  top: 16px; right: 16px;
+  z-index: 999;
+  background: var(--surface2);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--text);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  max-width: 280px;
+}
+.update-toast.visible { display: block; }
+.update-toast button {
+  margin-top: 8px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+  margin-right: 6px;
+}
 </style>
 </head>
 <body>
@@ -493,6 +592,7 @@ body::before {
   <div class="measure-grid" id="measureGrid"></div>
 
   <div class="input-panel" id="inputPanel">
+    <div id="measureDesc" style="display:none;font-size:12px;color:var(--accent2);font-style:italic;margin-bottom:10px;padding:0 2px;line-height:1.5;"></div>
     <div class="input-panel-header">
       <span class="arrow">&#9654;</span>
       <span>Enter values here</span>
@@ -763,6 +863,7 @@ const MEASUREMENTS = {
   // Sum of longitudinal + transverse diameters
   afe: {
     id: 'afe', icon: '◎', name: 'Anterior Fontanelle', abbr: 'AFE',
+    description: 'Sum of longitudinal and transverse diameters of anterior fontanelle',
     unit: 'cm', unitLabel: 'cm (L+T diameters)', yLabel: 'Fontanelle size (cm)', yMin: 0, yMax: 5.5,
     ageLabel: 'Age (months)', ageUnit: 'months', ageMin: 0, ageMax: 24,
     source: 'Fig 7.26 — Popich & Smith (1972). Anterior fontanelle size = sum of longitudinal and transverse diameters. Birth to 24 months.',
@@ -863,6 +964,15 @@ function renderInputPanel() {
   const m = activeMeasure;
   const panel = document.getElementById('inputPanel');
   panel.classList.add('visible');
+
+  // Measurement-specific description line
+  const descEl = document.getElementById('measureDesc');
+  if (m.description) {
+    descEl.textContent = m.description;
+    descEl.style.display = 'block';
+  } else {
+    descEl.style.display = 'none';
+  }
 
   // Age mode tabs (gestational vs postnatal for ICD, OCD)
   const tabsWrap = document.getElementById('ageTabsWrap');
@@ -1148,6 +1258,110 @@ function updateChartPoint(age, val) {
 // ═══════════════════════════════════════════════════════════
 
 renderMeasureGrid();
+
+// Handle deep-link shortcuts (e.g. dysmorphology.html#pfl)
+const hash = location.hash.replace('#','');
+if (hash && MEASUREMENTS[hash]) selectMeasure(hash);
+</script>
+
+<!-- PWA: Offline banner -->
+<div class="offline-banner" id="offlineBanner">&#9888; You are offline — all data is available locally</div>
+
+<!-- PWA: Install prompt -->
+<div class="install-bar" id="installBar">
+  <div class="install-bar-text">
+    <strong>Add to Home Screen</strong>
+    <small>Install for offline use — works without internet</small>
+  </div>
+  <button class="install-btn" id="installBtn">Install</button>
+  <button class="install-dismiss" id="installDismiss" title="Dismiss">&#x2715;</button>
+</div>
+
+<!-- PWA: Update toast -->
+<div class="update-toast" id="updateToast">
+  &#8635; A new version is available.
+  <br>
+  <button id="updateBtn">Reload to update</button>
+  <button onclick="document.getElementById('updateToast').classList.remove('visible')" style="background:transparent;border:1px solid rgba(255,255,255,0.3);color:var(--muted);">Later</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// PWA: Service Worker Registration
+// ═══════════════════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+
+      // Update available?
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            document.getElementById('updateToast').classList.add('visible');
+          }
+        });
+      });
+
+      // Reload on activation of new SW
+      document.getElementById('updateBtn').addEventListener('click', () => {
+        if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        window.location.reload();
+      });
+
+      navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload());
+
+    } catch (err) {
+      console.warn('[PWA] SW registration failed:', err);
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// PWA: Online / Offline detection
+// ═══════════════════════════════════════════════════════════
+function updateOnlineStatus() {
+  document.getElementById('offlineBanner').classList.toggle('visible', !navigator.onLine);
+}
+window.addEventListener('online',  updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+updateOnlineStatus();
+
+// ═══════════════════════════════════════════════════════════
+// PWA: Install prompt (beforeinstallprompt)
+// ═══════════════════════════════════════════════════════════
+let deferredInstallPrompt = null;
+const installBar  = document.getElementById('installBar');
+const installBtn  = document.getElementById('installBtn');
+const dismissBtn  = document.getElementById('installDismiss');
+
+// Don't show if user already dismissed this session
+const dismissed = sessionStorage.getItem('installDismissed');
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (!dismissed) installBar.classList.add('visible');
+});
+
+installBtn.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  installBar.classList.remove('visible');
+  deferredInstallPrompt.prompt();
+  const { outcome } = await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+});
+
+dismissBtn.addEventListener('click', () => {
+  installBar.classList.remove('visible');
+  sessionStorage.setItem('installDismissed', '1');
+});
+
+window.addEventListener('appinstalled', () => {
+  installBar.classList.remove('visible');
+  deferredInstallPrompt = null;
+});
 </script>
 </body>
 </html>
